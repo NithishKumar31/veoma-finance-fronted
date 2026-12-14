@@ -147,7 +147,7 @@ export function App() {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl px-8 py-7 shadow-2xl text-center space-y-4 max-w-xs w-full">
-          <div className="w-12 h-12 mx-auto rounded-xl bg-gradient-to-tr from-cyan-400 to-blue-600 flex items-center justify-center font-extrabold text-white text-2xl shadow-lg">
+          <div className="w-12 h-12 mx-auto rounded-xl flex items-center justify-center font-extrabold text-white text-2xl shadow-lg border border-white/20" style={{ backgroundColor: '#0f2d6b', color: '#ffffff' }}>
             V
           </div>
           <div className="flex items-center justify-center space-x-2">

@@ -80,7 +80,7 @@ export const Layout: React.FC<LayoutProps> = ({
       <header className="lg:hidden bg-slate-900 text-white sticky top-0 z-30 shadow-md border-b border-slate-800">
         <div className="px-4 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center space-x-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center font-bold text-white text-base flex-shrink-0 shadow-sm">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center font-extrabold text-white text-base flex-shrink-0 shadow-sm border border-white/20" style={{ backgroundColor: '#0f2d6b', color: '#ffffff' }}>
               V
             </div>
             <div className="min-w-0">
@@ -115,7 +115,7 @@ export const Layout: React.FC<LayoutProps> = ({
         <div className="px-4 pb-3 grid grid-cols-2 gap-2">
           <button
             onClick={onOpenNewOrder}
-            className="w-full py-2 px-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 shadow-xs ring-1 ring-white/10 transition cursor-pointer active:scale-[0.99]"
+            className="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 shadow-xs border border-slate-600 transition cursor-pointer active:scale-[0.99]"
           >
             <PlusCircle size={14} />
             <span>+ New Order</span>
@@ -148,7 +148,7 @@ export const Layout: React.FC<LayoutProps> = ({
           {/* Logo Brand Header */}
           <div className="p-5 border-b border-slate-800 flex items-center justify-between flex-shrink-0">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center font-extrabold text-white text-xl shadow-lg flex-shrink-0">
+              <div className="w-10 h-10 rounded-lg flex items-center justify-center font-extrabold text-white text-xl shadow-lg flex-shrink-0 border border-white/20" style={{ backgroundColor: '#0f2d6b', color: '#ffffff' }}>
                 V
               </div>
               <div>
@@ -204,7 +204,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 setMobileMenuOpen(false);
                 onOpenNewOrder();
               }}
-              className="w-full py-2.5 px-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-lg text-xs font-semibold flex items-center justify-center space-x-2 shadow-sm shadow-blue-950/40 ring-1 ring-white/10 transition cursor-pointer active:scale-[0.99]"
+              className="w-full py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold flex items-center justify-center space-x-2 shadow-sm border border-slate-600 transition cursor-pointer active:scale-[0.99]"
             >
               <PlusCircle size={15} />
               <span>+ New Order</span>
@@ -235,12 +235,12 @@ export const Layout: React.FC<LayoutProps> = ({
                       setActiveTab(item.id);
                       setMobileMenuOpen(false);
                     }}
-                    className={`w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${isActive
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60'
+                    className={`w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs transition cursor-pointer ${isActive
+                      ? 'bg-white text-slate-900 font-semibold shadow-sm'
+                      : 'text-slate-400 font-medium hover:text-slate-100 hover:bg-slate-800/60'
                       }`}
                   >
-                    <Icon size={16} className={isActive ? 'text-white' : 'text-slate-400'} />
+                    <Icon size={16} className={isActive ? 'text-slate-900' : 'text-slate-400'} />
                     <span>{item.label}</span>
                   </button>
                 );

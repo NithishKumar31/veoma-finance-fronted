@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X, Printer, Download, Edit3, Check, CheckCircle2, ArrowLeft,
   Plus, Trash2, RotateCcw, Sparkles, ShieldCheck
@@ -232,25 +233,30 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, isOpen, onClo
     };
   };
 
-  const handlePrint = () => {
+  const triggerExactInvoicePrint = () => {
+    const prevTitle = document.title;
+    document.title = `Invoice_${invoiceNo || 'Custom'}`;
     window.print();
+    setTimeout(() => {
+      document.title = prevTitle;
+    }, 500);
+  };
+
+  const handlePrint = () => {
+    triggerExactInvoicePrint();
   };
 
   const handleDownloadPdf = async () => {
     setDownloading(true);
     try {
-      const payload = buildPayload();
-      await apiClient.downloadCustomInvoicePdf(payload);
-    } catch (e) {
-      console.error(e);
-      window.print();
+      triggerExactInvoicePrint();
     } finally {
       setDownloading(false);
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-start justify-center p-2 sm:p-4 overflow-y-auto print:p-0 print:bg-white print:static">
+  return createPortal(
+    <div className="invoice-print-modal-backdrop fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-start justify-center p-2 sm:p-4 overflow-y-auto print:p-0 print:bg-white print:static">
       
       {/* Floating Always-Visible Back Button (Fixed in Top-Left) */}
       <button
@@ -262,7 +268,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, isOpen, onClo
         <span>Back to Orders</span>
       </button>
 
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-[880px] my-4 sm:my-8 overflow-hidden flex flex-col print:border-none print:shadow-none print:my-0 print:max-w-none">
+      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-[880px] my-4 sm:my-8 overflow-hidden flex flex-col print:border-none print:shadow-none print:my-0 print:max-w-none print:overflow-visible">
         
         {/* Sticky Top Control Bar (Hidden in Print) */}
         <div className="sticky top-0 z-30 bg-slate-900 text-white px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 shadow-md print:hidden">
@@ -370,10 +376,10 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, isOpen, onClo
               </defs>
 
               {/* Main deep blue polygon */}
-              <polygon points="0,0 800,0 800,35 340,75 0,120" fill="#1e3a8a" />
+              <polygon points="0,0 800,0 800,35 340,75 0,120" fill="#051230" />
               
-              {/* Secondary mid-blue polygon */}
-              <polygon points="0,0 460,0 220,95 0,120" fill="#2563eb" />
+              {/* Secondary mid-navy polygon */}
+              <polygon points="0,0 460,0 220,95 0,120" fill="#0f2d6b" />
 
               {/* Halftone / Dotted matrix on left facet */}
               <polygon points="30,10 320,10 160,95 0,115" fill="url(#dotPatternTop)" />
@@ -447,7 +453,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, isOpen, onClo
                 
                 {/* Veoma Labs Logo & Company Name */}
                 <div className="flex items-center justify-end space-x-3 mb-1">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center font-black text-white text-xl shadow-md select-none">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-white text-xl shadow-md select-none" style={{ backgroundColor: '#0f2d6b', color: '#ffffff' }}>
                     V
                   </div>
                   <div>
@@ -600,7 +606,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, isOpen, onClo
             <div className="mt-8 mb-4">
               
               {/* Rounded Deep Blue Header Bar */}
-              <div className="bg-[#1e3a8a] text-white rounded-full px-6 py-2.5 flex items-center justify-between text-xs font-extrabold tracking-wider shadow-sm">
+              <div className="bg-[#0a2254] text-white rounded-full px-6 py-2.5 flex items-center justify-between text-xs font-extrabold tracking-wider shadow-sm">
                 <span className="w-1/2 text-left uppercase">DESCRIPTION</span>
                 <span className="w-1/6 text-left pl-4 uppercase">QTY</span>
                 <span className="w-1/6 text-right pr-4 uppercase">PRICE</span>
@@ -883,10 +889,10 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, isOpen, onClo
               </defs>
 
               {/* Main deep blue polygon */}
-              <polygon points="80,80 320,80 320,10 180,45" fill="#1e3a8a" />
+              <polygon points="80,80 320,80 320,10 180,45" fill="#051230" />
               
-              {/* Secondary mid-blue polygon */}
-              <polygon points="140,80 320,80 320,25 240,65" fill="#2563eb" />
+              {/* Secondary mid-navy polygon */}
+              <polygon points="140,80 320,80 320,25 240,65" fill="#0f2d6b" />
 
               {/* Halftone / Dotted matrix on right facet */}
               <polygon points="180,75 315,75 315,35 240,60" fill="url(#dotPatternBottom)" />
@@ -932,6 +938,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ order, isOpen, onClo
         </div>
 
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

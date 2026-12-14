@@ -12,7 +12,7 @@ import { apiClient } from '../services/api';
 import { DashboardSummary } from '../types';
 import { formatCurrency, formatWeight } from '../utils/formatters';
 
-const COLORS = ['#2563eb', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#64748b'];
+const COLORS = ['#0f2d6b', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#1e4b96', '#64748b'];
 
 const CustomTrendTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload || !payload.length) return null;
@@ -501,8 +501,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ refreshKey = 0 }) 
                   <AreaChart data={data.daily_revenue_chart} margin={{ top: 8, right: 6, left: 0, bottom: 0 }}>
                     <defs>
                       <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.32} />
-                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.01} />
+                        <stop offset="0%" stopColor="#1e4b96" stopOpacity={0.32} />
+                        <stop offset="95%" stopColor="#1e4b96" stopOpacity={0.01} />
                       </linearGradient>
                       <linearGradient id="colorExp" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="#f43f5e" stopOpacity={0.28} />
@@ -521,7 +521,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ refreshKey = 0 }) 
                       yAxisId="rev"
                       orientation="left"
                       domain={[0, 'auto']}
-                      tick={{ fontSize: 11, fill: '#3b82f6' }}
+                      tick={{ fontSize: 11, fill: '#0f2d6b' }}
                       tickFormatter={formatAxisCurrency}
                       axisLine={false}
                       tickLine={false}
@@ -548,10 +548,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ refreshKey = 0 }) 
                       type="monotone"
                       dataKey="revenue"
                       name="Total Revenue"
-                      stroke="#2563eb"
+                      stroke="#0f2d6b"
                       strokeWidth={2.5}
-                      dot={{ r: 3, fill: '#2563eb', stroke: '#ffffff', strokeWidth: 1.5 }}
-                      activeDot={{ r: 6, fill: '#2563eb', stroke: '#ffffff', strokeWidth: 2 }}
+                      dot={{ r: 3, fill: '#0f2d6b', stroke: '#ffffff', strokeWidth: 1.5 }}
+                      activeDot={{ r: 6, fill: '#0f2d6b', stroke: '#ffffff', strokeWidth: 2 }}
                       fillOpacity={1}
                       fill="url(#colorRev)"
                       isAnimationActive={true}
@@ -588,7 +588,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ refreshKey = 0 }) 
                       yAxisId="rev"
                       orientation="left"
                       domain={[0, 'auto']}
-                      tick={{ fontSize: 11, fill: '#3b82f6' }}
+                      tick={{ fontSize: 11, fill: '#0f2d6b' }}
                       tickFormatter={formatAxisCurrency}
                       axisLine={false}
                       tickLine={false}
@@ -614,7 +614,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ refreshKey = 0 }) 
                       yAxisId="rev"
                       dataKey="revenue"
                       name="Total Revenue"
-                      fill="#2563eb"
+                      fill="#0f2d6b"
                       radius={[6, 6, 0, 0]}
                       maxBarSize={28}
                       isAnimationActive={true}
