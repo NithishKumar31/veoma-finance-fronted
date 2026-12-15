@@ -33,7 +33,16 @@ export const ExpensesView: React.FC<ExpensesViewProps> = ({
   const [dailySummary, setDailySummary] = useState<any | null>(null);
   const [showDailySummaryModal, setShowDailySummaryModal] = useState(false);
 
+  const getTodayDateString = () => {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  };
+
   // Form State
+  const [expenseDate, setExpenseDate] = useState(getTodayDateString);
   const [category, setCategory] = useState('Tea');
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
@@ -120,6 +129,7 @@ export const ExpensesView: React.FC<ExpensesViewProps> = ({
       }
 
       await apiClient.createExpense({
+        expense_date: expenseDate || undefined,
         category,
         description: description.trim(),
         amount: numericAmount,
@@ -129,6 +139,7 @@ export const ExpensesView: React.FC<ExpensesViewProps> = ({
         notes: notes.trim() || undefined
       });
 
+      setExpenseDate(getTodayDateString());
       setDescription('');
       setAmount('');
       setNotes('');
@@ -229,17 +240,13 @@ export const ExpensesView: React.FC<ExpensesViewProps> = ({
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Payment Method</label>
-              <select
-                value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value)}
-                className="w-full p-2 border border-slate-300 rounded-lg"
-              >
-                <option value="UPI">UPI (GPay / PhonePe)</option>
-                <option value="CASH">Cash</option>
-                <option value="BANK_TRANSFER">Bank Transfer</option>
-                <option value="OTHER">Other</option>
-              </select>
+              <label className="block font-semibold text-slate-700 mb-1">Expense Date</label>
+              <input
+                type="date"
+                value={expenseDate}
+                onChange={(e) => setExpenseDate(e.target.value)}
+                className="w-full p-2 border border-slate-300 rounded-lg bg-white"
+              />
             </div>
             <div>
               <label className="block font-semibold text-slate-700 mb-1">Paid By</label>
@@ -250,6 +257,20 @@ export const ExpensesView: React.FC<ExpensesViewProps> = ({
                 className="w-full p-2 border border-slate-300 rounded-lg"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block font-semibold text-slate-700 mb-1">Payment Method</label>
+            <select
+              value={paymentMethod}
+              onChange={(e) => setPaymentMethod(e.target.value)}
+              className="w-full p-2 border border-slate-300 rounded-lg"
+            >
+              <option value="UPI">UPI (GPay / PhonePe)</option>
+              <option value="CASH">Cash</option>
+              <option value="BANK_TRANSFER">Bank Transfer</option>
+              <option value="OTHER">Other</option>
+            </select>
           </div>
 
           <div className="pt-2 flex justify-end space-x-2">

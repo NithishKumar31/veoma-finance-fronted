@@ -4,11 +4,17 @@ import {
   ExpenseCategory, Employee, SalaryRecord, RentRecord, RecurringExpense,
   Workshop, DashboardSummary, AuditLog, MaterialRate
 } from '../types';
-import { db, uploadFileToFirebase } from './firebase';
+import { auth, db, uploadFileToFirebase } from './firebase';
 import { collection, doc, setDoc, getDocs, getDoc, deleteDoc } from 'firebase/firestore';
 
+const rawApiBaseUrl = (import.meta.env.VITE_API_URL || 'https://veoma-backend.onrender.com').trim();
+const isLocalApiUrl = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/i.test(rawApiBaseUrl);
+const isBrowserLocal =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'https://veoma-backend.onrender.com',
+  baseURL: rawApiBaseUrl,
   timeout: 15000,
 });
 
@@ -46,7 +52,12 @@ async function withTimeout<T>(promise: Promise<T>, ms: number, fallbackValue: T)
   }
 }
 
-const isGitHubPages = typeof window !== 'undefined' && window.location.hostname.includes('github.io');
+const isGitHubPages =
+  typeof window !== 'undefined' &&
+  (window.location.hostname.includes('github.io') ||
+    window.location.hostname.includes('web.app') ||
+    window.location.hostname.includes('firebaseapp.com') ||
+    (isLocalApiUrl && !isBrowserLocal));
 
 /**
  * Recursively strips `undefined` values from objects/arrays before writing to Firestore,
@@ -536,8 +547,76 @@ export const apiClient = {
   },
 
   firebaseLogin: async (idToken: string): Promise<{ access_token: string; token_type: string; user: User }> => {
-    const res = await api.post('/api/auth/firebase', { id_token: idToken });
-    return res.data;
+    return safeApiCall(
+      async () => {
+        const res = await api.post('/api/auth/firebase', { id_token: idToken });
+        return res.data;
+      },
+      async () => {
+        const fbUser = auth.currentUser;
+        const cleanEmail = String(fbUser?.email || '').trim().toLowerCase();
+        if (!cleanEmail) {
+          throw new Error('Unable to read email from Firebase session. Please try again.');
+        }
+
+        const allUsers = await getAllCloudUsersRaw();
+        const existing = allUsers.find((u) => String(u.email || '').trim().toLowerCase() === cleanEmail);
+        if (existing) {
+          if (existing.is_active === false) {
+            throw new Error('This account has been disabled. Contact an administrator.');
+          }
+          return {
+            access_token: idToken || 'veoma-firebase-token-' + Date.now(),
+            token_type: 'bearer',
+            user: sanitizeCloudUser(existing)
+          };
+        }
+
+        const cleanName =
+          String(fbUser?.displayName || '').trim() ||
+          cleanEmail
+            .split('@')[0]
+            .replace(/[._-]+/g, ' ')
+            .replace(/\b\w/g, (c) => c.toUpperCase()) ||
+          'Workspace User';
+        const baseUsername = (cleanEmail.split('@')[0] || 'user').toLowerCase().replace(/[^a-z0-9_]/g, '_') || 'user';
+        const username = `${baseUsername === 'admin' ? 'user_admin' : baseUsername}_${Date.now().toString(36).slice(-4)}`;
+        const isDefaultAdmin = cleanEmail === DEFAULT_ADMIN_EMAIL;
+
+        const newUser: any = {
+          id: fbUser?.uid || 'user-' + Date.now(),
+          username,
+          email: cleanEmail,
+          full_name: cleanName,
+          role: isDefaultAdmin ? 'SUPER_ADMIN' : 'SUB_ADMIN',
+          permissions: {
+            can_view_profits: true,
+            can_view_salaries: true,
+            can_view_gst: true,
+            can_manage_users: isDefaultAdmin,
+            can_delete_financials: true,
+            can_manage_inventory: true,
+            can_manage_workshops: true,
+            can_backup_database: isDefaultAdmin
+          },
+          is_active: true,
+          auth_updated_at: Date.now()
+        };
+
+        await withTimeout(
+          setDoc(doc(db, 'users', String(newUser.id)), stripUndefined(newUser), { merge: true }).catch(() => {}),
+          2500,
+          undefined
+        );
+        localStorage.setItem('veoma_local_users', JSON.stringify([newUser, ...allUsers]));
+
+        return {
+          access_token: idToken || 'veoma-firebase-token-' + Date.now(),
+          token_type: 'bearer',
+          user: sanitizeCloudUser(newUser)
+        };
+      }
+    );
   },
 
   getCurrentUser: async (): Promise<User> => {
@@ -1068,7 +1147,7 @@ export const apiClient = {
           customer_name: resolvedCustomer?.name || order.customer_name || 'Walk-in Customer',
           customer_phone: resolvedCustomer?.phone || order.customer_phone || '',
           customer_gstin: order.customer_gstin || resolvedCustomer?.gstin || undefined,
-          order_date: nowIso,
+          order_date: order.order_date || nowIso,
           expected_delivery_date: order.expected_delivery_date || undefined,
           model_name: order.model_name || '3D Print Job',
           image_url: order.image_url || undefined,

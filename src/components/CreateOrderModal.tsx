@@ -24,8 +24,17 @@ export const CreateOrderModal: React.FC<CreateOrderModalProps> = ({ isOpen, onCl
   const [customerAddress, setCustomerAddress] = useState('');
   const [customerGstin, setCustomerGstin] = useState('');
 
+  const getTodayDateString = () => {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  };
+
   const [modelName, setModelName] = useState('');
   const [quantity, setQuantity] = useState(1);
+  const [orderDate, setOrderDate] = useState(getTodayDateString);
   const [expectedDeliveryDate, setExpectedDeliveryDate] = useState('');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
@@ -209,6 +218,7 @@ export const CreateOrderModal: React.FC<CreateOrderModalProps> = ({ isOpen, onCl
     setCustomerGstin('');
     setModelName('');
     setQuantity(1);
+    setOrderDate(getTodayDateString());
     setExpectedDeliveryDate('');
     setDescription('');
     setImageUrl('');
@@ -268,6 +278,7 @@ export const CreateOrderModal: React.FC<CreateOrderModalProps> = ({ isOpen, onCl
         customer_gstin: customerGstin.trim() ? customerGstin.trim().toUpperCase() : undefined,
         model_name: modelName,
         quantity: Number(quantity),
+        order_date: orderDate || undefined,
         expected_delivery_date: expectedDeliveryDate ? new Date(expectedDeliveryDate).toISOString() : undefined,
         description,
         image_url: imageUrl,
@@ -487,7 +498,16 @@ export const CreateOrderModal: React.FC<CreateOrderModalProps> = ({ isOpen, onCl
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">Order Date</label>
+                <input
+                  type="date"
+                  value={orderDate}
+                  onChange={(e) => setOrderDate(e.target.value)}
+                  className="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs"
+                />
+              </div>
               <div>
                 <label className="block text-[11px] font-semibold text-slate-600 mb-1">Expected Delivery Date</label>
                 <input
