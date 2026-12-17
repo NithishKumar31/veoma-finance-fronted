@@ -1596,22 +1596,51 @@ export const apiClient = {
   },
 
   listCategories: async (): Promise<ExpenseCategory[]> => {
+    const defaultCats: ExpenseCategory[] = [
+      { id: 'c1', name: 'Tea', is_default: true, is_active: true },
+      { id: 'c2', name: 'Office Purchases', is_default: true, is_active: true },
+      { id: 'c3', name: 'Stationery', is_default: true, is_active: true },
+      { id: 'c4', name: 'Maintenance', is_default: true, is_active: true },
+      { id: 'c5', name: 'Packing Materials', is_default: true, is_active: true },
+      { id: 'c6', name: 'Electricity', is_default: true, is_active: true },
+      { id: 'c7', name: 'Internet', is_default: true, is_active: true },
+      { id: 'c8', name: 'Software Subscriptions', is_default: true, is_active: true },
+      { id: 'c9', name: 'Travel', is_default: true, is_active: true },
+      { id: 'c10', name: 'Other', is_default: true, is_active: true },
+      { id: 'c11', name: 'Food', is_default: true, is_active: true },
+      { id: 'c12', name: 'Courier', is_default: true, is_active: true },
+      { id: 'c13', name: 'Workshop Expenses', is_default: true, is_active: true }
+    ];
     return safeApiCall(
       async () => (await api.get('/api/expenses/categories')).data,
-      () => [
-        { id: 'c1', name: 'Raw Material' },
-        { id: 'c2', name: 'Shipping / Courier' },
-        { id: 'c3', name: 'Maintenance & Spares' },
-        { id: 'c4', name: 'Electricity' },
-        { id: 'c5', name: 'Marketing & Ads' }
-      ]
+      async () => {
+        const saved = await fetchCollectionOrLocal<ExpenseCategory>('expense_categories', 'veoma_local_categories');
+        const seen = new Set(defaultCats.map((c) => c.name.toLowerCase()));
+        const extras = saved.filter((c) => c?.name && !seen.has(c.name.toLowerCase()));
+        return [...defaultCats, ...extras];
+      }
     );
   },
 
   addCategory: async (name: string): Promise<ExpenseCategory> => {
+    const cleanName = name.trim();
     return safeApiCall(
-      async () => (await api.post('/api/expenses/categories', { name })).data,
-      () => ({ id: 'c-' + Date.now(), name })
+      async () => (await api.post('/api/expenses/categories', { name: cleanName })).data,
+      async () => {
+        const newCat: any = {
+          id: 'c-' + Date.now(),
+          name: cleanName,
+          is_default: false,
+          is_active: true,
+          owner_email: getActiveOwnerEmail()
+        };
+        try {
+          await setDoc(doc(db, 'expense_categories', newCat.id), stripUndefined(newCat));
+        } catch {}
+        const existing = await fetchCollectionOrLocal<ExpenseCategory>('expense_categories', 'veoma_local_categories');
+        localStorage.setItem(scopedStorageKey('veoma_local_categories'), JSON.stringify([...existing, newCat]));
+        return { id: newCat.id, name: cleanName, is_default: false, is_active: true };
+      }
     );
   },
 
